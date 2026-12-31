@@ -11,6 +11,27 @@ test('catálogo: identificadores únicos y rangos válidos', () => {
     assert.equal(new Set(DEFAULT_PARAFISCALES.map(p => p.id)).size, DEFAULT_PARAFISCALES.length);
 });
 
+test('servicios laborales: prestaciones por trabajador y nóminas por período', () => {
+    const labor = BASE_SERVICES.filter(s => s.area === 'juridico-laboral');
+    const prestaciones = labor.find(s => s.id === 'jur-3');
+    const quincenal = labor.find(s => s.id === 'jur-4');
+    const mensual = labor.find(s => s.id === 'jur-5');
+    assert.equal(prestaciones.freq, 'Por trabajador');
+    assert.equal(prestaciones.staff, undefined);
+    assert.equal(quincenal.freq, 'Quincenal');
+    assert.equal(mensual.freq, 'Mensual');
+    assert.equal(quincenal.staff, true);
+    assert.equal(mensual.staff, true);
+    Object.assign(state, { complexity: 'low', profile: 'ordinario', workers: 5, urgent: false, customPrices: {} });
+    assert.equal(computePriceEur(prestaciones), 25);
+    assert.equal(computePriceEur(quincenal), 25);
+    assert.equal(computePriceEur(mensual), 40);
+    state.workers = 8;
+    assert.equal(computePriceEur(prestaciones), 25);
+    assert.equal(computePriceEur(quincenal), 37);
+    assert.equal(computePriceEur(mensual), 52);
+});
+
 test('complejidad, perfil, volumen, urgencia y precio manual mantienen las reglas originales', () => {
     const service = BASE_SERVICES[0];
     Object.assign(state, { complexity: 'mid', profile: 'ordinario', invoices: 80, workers: 5, urgent: false, customPrices: {} });

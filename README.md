@@ -61,7 +61,11 @@ tests/                    Pruebas de cálculos y navegador
 
 ## Datos y alcance
 
-- Los 15 servicios base (ver catálogo), reglas de honorarios, parafiscales y diseño proceden del HTML original.
+- El catálogo incluye los 15 servicios originales y tres nuevos servicios laborales: prestaciones sociales y
+  nóminas quincenales y mensuales (18 servicios en total). Sus tarifas son referencias editables.
+- En prestaciones sociales, la cantidad del renglón representa el número de trabajadores a liquidar.
+  En nóminas, representa el número de períodos cotizados; el número de trabajadores se configura en el cotizador.
+- Se conservan las reglas de honorarios, los parafiscales y el diseño del HTML original.
 - La tasa inicial del archivo original es ilustrativa; introduce la tasa BCV aplicable antes de emitir el presupuesto.
   La aplicación no consulta ni verifica tasas en internet.
 - Firma, servicios personalizados, tarifas e historial se conservan en localStorage, con las mismas claves de antes.
