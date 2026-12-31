@@ -7,12 +7,15 @@ import { renderParafiscales } from './modules/parafiscales.js';
 import { renderQuote } from './modules/quote.js';
 import { loadFromStorage } from './modules/storage.js';
 import { bindActions } from './modules/actions.js';
+import { bindModalKeyboard, bindResponsiveLayout } from './modules/ui.js';
 
 export function init() {
     loadFromStorage();
     initDates();
     bindEvents();
     bindActions();
+    bindModalKeyboard();
+    bindResponsiveLayout();
     syncFirmUI();
     renderTabs();
     renderServices();

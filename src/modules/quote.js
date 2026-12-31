@@ -18,6 +18,9 @@ export function updateItemField(idx, field, value) {
         renderQuote();
     } else {
         it[field] = value;
+        const row = document.getElementById('quote-items-list').children[idx];
+        const printable = row?.querySelector(field === 'name' ? '.quote-item-name.print-only' : '.quote-item-scope.print-only');
+        if (printable) printable.textContent = value;
     }
 }
 
@@ -37,7 +40,10 @@ export function clearQuoteItems() {
 
 export function renderQuote() {
     const box = document.getElementById('quote-items-list');
+    const count = state.quoteItems.length;
+    document.getElementById('quote-item-count').textContent = `${count} ${count === 1 ? 'servicio' : 'servicios'}`;
     document.getElementById('tot-rate-display').textContent = `${fmtBs(state.rateEur)} / €`;
+    document.getElementById('mobile-rate-label').textContent = `${fmtBs(state.rateEur)} / €`;
 
     const noteBox = document.getElementById('client-note-box');
     if (state.meta.clientNote) {
@@ -48,36 +54,39 @@ export function renderQuote() {
     }
 
     if (!state.quoteItems.length) {
-        box.innerHTML = '<div class="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center text-xs text-slate-500">Agregue servicios desde el catálogo izquierdo con <strong>+ Agregar</strong>.</div>';
+        box.innerHTML = '<div class="empty-state"><strong>Sin servicios aún</strong>Seleccione un servicio del catálogo para agregarlo.</div>';
     } else {
         box.innerHTML = state.quoteItems.map((it, idx) => {
             const subEur = it.unitEur * it.qty;
             const subBs = subEur * state.rateEur;
             return `
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex-1 space-y-1.5">
+                <div class="quote-item">
+                    <div class="quote-item-header">
+                        <div class="quote-item-fields">
                             ${!state.clientView ? `
-                                <input type="text" value="${escapeHtml(it.name)}" data-change-action="updateItemField" data-arg0="${idx}" data-arg1="name" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900">
-                                <textarea rows="2" data-change-action="updateItemField" data-arg0="${idx}" data-arg1="scope" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-[11px] text-slate-700">${escapeHtml(it.scope)}</textarea>
+                                <input type="text" aria-label="Nombre del servicio ${idx + 1}" value="${escapeHtml(it.name)}" data-change-action="updateItemField" data-arg0="${idx}" data-arg1="name" class="no-print">
+                                <textarea rows="2" aria-label="Alcance del servicio ${idx + 1}" data-change-action="updateItemField" data-arg0="${idx}" data-arg1="scope" class="no-print">${escapeHtml(it.scope)}</textarea>
+                                <div class="quote-item-name print-only">${escapeHtml(it.name)}</div>
+                                <div class="quote-item-scope print-only">${escapeHtml(it.scope)}</div>
                             ` : `
-                                <div class="text-xs font-bold text-slate-900">${escapeHtml(it.name)}</div>
-                                <div class="text-[11px] text-slate-600">${escapeHtml(it.scope)}</div>
+                                <div class="quote-item-name">${escapeHtml(it.name)}</div>
+                                <div class="quote-item-scope">${escapeHtml(it.scope)}</div>
                             `}
                         </div>
-                        ${!state.clientView ? `<button type="button" data-click-action="removeQuoteItem" data-arg0="${idx}" class="no-print w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-sm flex items-center justify-center shrink-0">×</button>` : ''}
+                        ${!state.clientView ? `<button type="button" data-click-action="removeQuoteItem" data-arg0="${idx}" class="remove-item no-print" aria-label="Quitar servicio ${idx + 1}">×</button>` : ''}
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
-                        <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">${escapeHtml(it.freq)}</span>
+                    <div class="quote-item-footer">
+                        <div class="quote-item-controls">
+                            <span class="item-frequency">${escapeHtml(it.freq)}</span>
                             ${!state.clientView ? `
-                                <label class="no-print flex items-center gap-1 text-slate-600 font-semibold">Cant. <input type="number" min="1" value="${it.qty}" data-change-action="updateItemField" data-arg0="${idx}" data-arg1="qty" class="w-14 px-1.5 py-0.5 rounded border border-slate-300 bg-white font-bold text-center"></label>
-                                <label class="no-print flex items-center gap-1 text-slate-600 font-semibold">Unit. € <input type="number" min="0" step="1" value="${it.unitEur}" data-change-action="updateItemField" data-arg0="${idx}" data-arg1="unitEur" class="w-20 px-1.5 py-0.5 rounded border border-slate-300 bg-white font-bold text-right"></label>
-                            ` : `<span class="text-slate-600">Cant.: <strong>${it.qty}</strong> × ${fmtEur(it.unitEur)}</span>`}
+                                <label class="no-print">Cantidad<input type="number" min="1" value="${it.qty}" data-change-action="updateItemField" data-arg0="${idx}" data-arg1="qty"></label>
+                                <label class="no-print">Unitario €<input type="number" min="0" step="1" value="${it.unitEur}" data-change-action="updateItemField" data-arg0="${idx}" data-arg1="unitEur"></label>
+                                <span class="para-quantity print-only">Cant.: ${it.qty} × ${fmtEur(it.unitEur)}</span>
+                            ` : `<span class="para-quantity">Cant.: <strong>${it.qty}</strong> × ${fmtEur(it.unitEur)}</span>`}
                         </div>
-                        <div class="text-right">
-                            <span class="text-xs font-extrabold text-slate-900">${fmtEur(subEur)}</span>
-                            <span class="text-[11px] font-bold text-emerald-700 ml-1.5">(${fmtBs(subBs)})</span>
+                        <div class="item-subtotal">
+                            <strong>${fmtEur(subEur)}</strong>
+                            <span>${fmtBs(subBs)}</span>
                         </div>
                     </div>
                 </div>
@@ -105,6 +114,9 @@ export function renderQuote() {
 
     document.getElementById('tot-general-eur').textContent = fmtEur(totalEur);
     document.getElementById('tot-general-bs').textContent = fmtBs(totalBs);
+    document.getElementById('live-total-eur').textContent = fmtEur(totalEur);
+    document.getElementById('live-total-bs').textContent = fmtBs(totalBs);
+    document.getElementById('mobile-quote-total').textContent = fmtEur(totalEur);
 
     const grandRow = document.getElementById('annex-grand-row');
     if (!includePara && paraEur > 0) {

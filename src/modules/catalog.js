@@ -9,7 +9,7 @@ export function renderTabs() {
     box.innerHTML = AREA_TABS.map(t => {
         const count = t.id === 'all' ? state.services.length : state.services.filter(s => s.area === t.id).length;
         const active = state.activeArea === t.id;
-        return `<button type="button" data-click-action="setArea" data-arg0="${t.id}" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">${t.label} (${count})</button>`;
+        return `<button type="button" data-click-action="setArea" data-arg0="${t.id}" aria-pressed="${active}" class="area-tab">${escapeHtml(t.label)} <span class="area-tab-count">${count}</span></button>`;
     }).join('');
 }
 
@@ -27,8 +27,10 @@ export function renderServices() {
         return okArea && okSearch;
     });
 
+    document.getElementById('catalog-count').textContent = `${list.length} ${list.length === 1 ? 'servicio' : 'servicios'}`;
+
     if (!list.length) {
-        grid.innerHTML = '<div class="col-span-full bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">Sin servicios para este filtro.</div>';
+        grid.innerHTML = '<div class="empty-state"><strong>No hay coincidencias</strong>Pruebe otra búsqueda o cambie de categoría.</div>';
         return;
     }
 
@@ -36,23 +38,23 @@ export function renderServices() {
         const eur = computePriceEur(svc);
         const bs = eur * state.rateEur;
         const inQuote = state.quoteItems.find(i => i.id === svc.id);
+        const areaLabel = AREA_TABS.find(t => t.id === svc.area)?.label || svc.area;
         return `
-            <article class="bg-white border ${inQuote ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'} rounded-xl p-3.5 shadow-sm flex flex-col justify-between gap-3">
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(svc.area)}</span>
-                        <span class="text-[11px] text-slate-500 font-semibold">${escapeHtml(svc.freq)} • ${svc.minEur}€–${svc.maxEur}€</span>
-                    </div>
-                    <h3 class="text-xs font-extrabold text-slate-900 leading-snug">${escapeHtml(svc.name)}</h3>
-                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${escapeHtml(svc.scope)}</p>
+            <article class="service-card ${inQuote ? 'is-selected' : ''}">
+                <div class="service-metadata">
+                    <span class="service-category">${escapeHtml(areaLabel)}</span>
+                    <span>${escapeHtml(svc.freq)}</span>
                 </div>
-                <div class="pt-2.5 border-t border-slate-100 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="text-xs font-extrabold text-slate-900">${fmtEur(eur)}</div>
-                        <div class="text-xs font-bold text-emerald-700">${fmtBs(bs)}</div>
+                <h3>${escapeHtml(svc.name)}</h3>
+                <p class="service-description">${escapeHtml(svc.scope)}</p>
+                <div class="service-card-footer">
+                    <div class="service-price">
+                        <span class="service-range">Base: ${svc.minEur}–${svc.maxEur} €</span>
+                        <strong>${fmtEur(eur)}</strong>
+                        <span>${fmtBs(bs)}</span>
                     </div>
-                    <button type="button" data-click-action="addServiceToQuote" data-arg0="${escapeHtml(svc.id)}" class="w-full py-2 rounded-lg text-xs font-bold ${inQuote ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'}">
-                        ${inQuote ? `En Presupuesto (${inQuote.qty}) • + Agregar` : '+ Agregar'}
+                    <button type="button" data-click-action="addServiceToQuote" data-arg0="${escapeHtml(svc.id)}" aria-label="Agregar ${escapeHtml(svc.name)} al presupuesto${inQuote ? `; ${inQuote.qty} en presupuesto` : ''}" class="button button-primary">
+                        ${inQuote ? `+ Agregar (${inQuote.qty})` : '+ Agregar'}
                     </button>
                 </div>
             </article>

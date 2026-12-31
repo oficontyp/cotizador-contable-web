@@ -19,6 +19,18 @@ try {
     await page.locator('#services-grid article').first().waitFor();
     assert.equal(await page.locator('#services-grid article').count(), BASE_SERVICES.length);
     assert.equal(await page.locator('#workspace-grid').evaluate(el => getComputedStyle(el).display), 'grid');
+    // Las tarjetas deben contener todo su contenido, incluso con descripciones largas.
+    assert.equal(await page.locator('#services-grid article').evaluateAll(cards => cards.every(card => {
+        const rect = card.getBoundingClientRect();
+        const footer = card.querySelector('.service-card-footer').getBoundingClientRect();
+        return footer.bottom <= rect.bottom + 1;
+    })), true);
+    assert.equal(await page.locator('.quote-scroll').evaluate(el => getComputedStyle(el).overflowY), 'auto');
+    assert.equal(await page.locator('#pro-actions').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), true);
+    await page.locator('header [data-click-action="openHistoryModal"]').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#modal-history').isVisible(), false);
+    assert.equal(await page.locator('header [data-click-action="openHistoryModal"]').evaluate(el => el === document.activeElement), true);
     await page.locator('[data-click-action="setArea"][data-arg0="contabilidad"]').click();
     assert.equal(await page.locator('#services-grid article').count(), BASE_SERVICES.filter(x => x.area === 'contabilidad').length);
     await page.locator('#input-search').fill('reconstrucción');
@@ -31,6 +43,8 @@ try {
     await page.locator('[data-change-action="updateItemField"][data-arg1="qty"]').fill('2');
     await page.locator('[data-change-action="updateItemField"][data-arg1="qty"]').press('Tab');
     assert.match(await getTotal(), /194,00/);
+    assert.equal(await page.locator('#live-total-eur').textContent(), await getTotal());
+    assert.match(await page.locator('#quote-item-count').textContent(), /1 servicio/);
     await page.locator('[data-change-action="toggleParafiscal"]').first().check();
     assert.equal(await page.locator('#annex-grand-row').isVisible(), true);
     await page.locator('#sel-parafiscal-mode').selectOption('include');
@@ -47,6 +61,7 @@ try {
     await page.locator('#form-firm button[type=submit]').click();
     await page.locator('#btn-mode-client').click();
     assert.equal(await page.locator('#catalog-panel').isVisible(), false);
+    assert.equal(await page.locator('#btn-mode-client').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('header [data-click-action="openFirmModal"]').isVisible(), false);
     assert.equal(await page.locator('#cli-name').getAttribute('readonly'), '');
     await page.locator('#btn-mode-pro').click();
@@ -85,11 +100,18 @@ try {
     await page.locator('[data-click-action="resetTariffsToDefault"]').click();
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.equal(await page.locator('.mobile-jump').isVisible(), true);
+    await page.waitForFunction(() => !document.getElementById('settings-details').open);
+    await page.locator('.mobile-jump a[href="#pro-rate-bar"]').click();
+    assert.equal(await page.locator('#settings-details').evaluate(el => el.open), true);
+    assert.equal(await page.locator('#mobile-quote-total').textContent(), await getTotal());
     await page.emulateMedia({ media: 'print' });
     assert.equal(await page.locator('header').isVisible(), false);
     assert.equal(await page.locator('#quote-panel').isVisible(), true);
+    assert.equal(await page.locator('#pro-actions').isVisible(), false);
+    assert.equal(await page.locator('.quote-item-name.print-only').first().isVisible(), true);
     assert.deepEqual(errors, []);
-    console.log('OK: catálogo, búsqueda, cantidades, totales, historial, CSV, PIN, revisión/aceptación, servicios, tarifas, móvil e impresión.');
+    console.log('OK: catálogo, búsqueda, cantidades, totales, historial, CSV, PIN, revisión/aceptación, servicios, tarifas, móvil, impresión, tarjetas, barra de resumen y teclado.');
 } finally {
     await browser?.close();
     await new Promise(resolve => server.httpServer.close(resolve));

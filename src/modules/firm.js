@@ -37,12 +37,8 @@ export function switchMode(toClient, pinVerified = false) {
     state.clientView = toClient;
     document.body.classList.toggle('client-view', toClient);
     document.getElementById('catalog-panel').classList.toggle('hidden', toClient);
-    document.getElementById('btn-mode-pro').className = toClient
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow';
-    document.getElementById('btn-mode-client').className = toClient
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+    document.getElementById('btn-mode-pro').setAttribute('aria-pressed', String(!toClient));
+    document.getElementById('btn-mode-client').setAttribute('aria-pressed', String(toClient));
 
     document.getElementById('client-banner').classList.toggle('hidden', !toClient);
     document.getElementById('pro-rate-bar').classList.toggle('hidden', toClient);

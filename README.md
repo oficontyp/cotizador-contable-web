@@ -59,6 +59,16 @@ tests/                    Pruebas de cálculos y navegador
 4. Selecciona Node.js 22.x o una LTS posterior compatible. No se requieren variables de entorno, API ni servidor.
 5. Comprueba el despliegue de previsualización antes de usarlo en producción.
 
+## Interfaz de trabajo
+
+- En escritorio, catálogo y presupuesto tienen desplazamiento independiente. El total y las acciones
+  principales permanecen visibles mientras se edita la propuesta.
+- En móvil y tablet, los accesos inferiores llevan a los parámetros, catálogo y presupuesto.
+- La vista cliente conserva un documento de lectura sin herramientas internas. La impresión PDF
+  usa el documento completo y oculta la navegación y los controles de edición.
+- Los precios, las reglas de cotización, las claves de almacenamiento, los estados, la firma,
+  las exportaciones y el PIN siguen empleando los módulos existentes.
+
 ## Datos y alcance
 
 - El catálogo incluye los 15 servicios originales y tres nuevos servicios laborales: prestaciones sociales y

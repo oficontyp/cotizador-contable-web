@@ -3,405 +3,257 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo y Cotizador Integral Contable y Jurídico Venezuela (Anclado al Euro BCV)</title>
+    <meta name="theme-color" content="#17363d">
+    <title>OficonTyp | Gestión de cotizaciones</title>
     <meta name="description" content="Catálogo y cotizador de servicios contables, tributarios y jurídicos de OficonTyp.">
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+    <div id="toast-stack" role="status" aria-live="polite" class="toast-stack no-print"></div>
 
-    <!-- Notificaciones tipo toast -->
-    <div id="toast-stack" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
-
-    <!-- Encabezado principal -->
-    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow no-print">
-        <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <header class="app-header no-print">
+        <div class="app-header-inner">
+            <div class="app-brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
                         <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
-                        <path d="M7 21h10"/><path d="M12 3v18"/>
+                        <path d="M7 21h10M12 3v18M5 8h14"/>
                     </svg>
                 </div>
-                <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h1 id="hdr-firm-name" class="text-sm sm:text-base font-bold truncate">OficonTyp — Consultoría Contable y Jurídica</h1>
-                        <span id="hdr-firm-rif" class="text-xs font-mono bg-slate-800 text-slate-200 px-2 py-0.5 rounded-md border border-slate-700">J-40123456-7</span>
-                    </div>
-                    <p class="text-xs text-slate-400 truncate">Contabilidad, Tributos, Parafiscales y Derecho • Anclado al Euro (€) BCV</p>
+                <div class="brand-text">
+                    <h1 id="hdr-firm-name">OficonTyp — Consultoría Contable y Jurídica</h1>
+                    <div class="brand-meta"><span id="hdr-firm-rif">J-40123456-7</span><span class="brand-divider"></span><span>Cotizador profesional</span></div>
                 </div>
             </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" data-professional data-click-action="openTariffsModal" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300">
-                    Tarifas / Respaldo
-                </button>
-                <button type="button" data-professional data-click-action="openHistoryModal" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5">
-                    <span>Historial</span>
-                    <span id="history-badge" class="px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[11px] font-bold">0</span>
-                </button>
-                <button type="button" data-professional data-click-action="openFirmModal" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300">
-                    Firma / PIN
-                </button>
-                <button type="button" data-professional data-click-action="openNewServiceModal" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300">
-                    + Servicio
-                </button>
-
-                <!-- Interruptor Modo Profesional / Vista Cliente -->
-                <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 inline-flex gap-1">
-                    <button id="btn-mode-pro" type="button" data-click-action="switchMode" data-arg0="false" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow">
-                        Modo Profesional
-                    </button>
-                    <button id="btn-mode-client" type="button" data-click-action="switchMode" data-arg0="true" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white">
-                        Vista Cliente
-                    </button>
-                </div>
+            <nav class="app-tools" aria-label="Herramientas del cotizador">
+                <button type="button" data-professional data-click-action="openHistoryModal" class="toolbar-button">Historial <span id="history-badge" class="toolbar-count">0</span></button>
+                <button type="button" data-professional data-click-action="openTariffsModal" class="toolbar-button">Tarifas</button>
+                <button type="button" data-professional data-click-action="openFirmModal" class="toolbar-button">Firma y PIN</button>
+                <button type="button" data-professional data-click-action="openNewServiceModal" class="toolbar-button toolbar-add"><span aria-hidden="true">+</span> Servicio</button>
+            </nav>
+            <div class="mode-switch" role="group" aria-label="Modo de visualización">
+                <button id="btn-mode-pro" type="button" data-click-action="switchMode" data-arg0="false" aria-pressed="true" class="mode-button">Profesional</button>
+                <button id="btn-mode-client" type="button" data-click-action="switchMode" data-arg0="true" aria-pressed="false" class="mode-button">Vista cliente</button>
             </div>
         </div>
     </header>
 
-    <!-- Banner de Vista Cliente -->
-    <div id="client-banner" class="hidden bg-blue-900 text-white border-b border-blue-700 py-2 px-4 text-xs no-print">
-        <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
-            <span><strong>VISTA CLIENTE (SOLO LECTURA):</strong> Propuesta protegida contra edición. Revise el detalle y confirme o solicite ajustes.</span>
-            <button type="button" data-click-action="handleUnlockClick" class="px-3 py-1 rounded-lg bg-white text-blue-950 font-bold">
-                Volver a Modo Profesional
-            </button>
-        </div>
+    <div id="client-banner" class="client-banner hidden no-print">
+        <div><strong>Vista del cliente</strong><span> Revise la propuesta, acepte o solicite ajustes.</span></div>
+        <button type="button" data-click-action="handleUnlockClick" class="button button-secondary">Volver a profesional</button>
     </div>
 
-    <!-- Barra superior: Tasa única Euro BCV + Perfil/Escala -->
-    <section id="pro-rate-bar" class="bg-white border-b border-slate-200 py-3 no-print">
-        <div class="max-w-[1440px] mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <div class="lg:col-span-4 bg-emerald-50/80 border border-emerald-200 rounded-xl p-3">
-                <div class="flex items-center justify-between mb-1.5">
-                    <label for="input-rate-eur" class="text-xs font-extrabold uppercase text-emerald-950">Tasa Euro BCV (Bs.)</label>
-                    <span id="rate-timestamp" class="text-[11px] font-semibold text-emerald-700">Manual</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <input id="input-rate-eur" type="number" step="0.01" min="0.01" value="1009.72" class="w-full px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-sm font-extrabold text-slate-900">
-                    <span class="text-xs font-bold text-emerald-900 shrink-0">Bs. / €</span>
-                </div>
-                <p class="text-[11px] text-emerald-800 mt-1">Tasa única de conversión offline (sin conflicto con referencias).</p>
+    <section id="pro-rate-bar" class="settings-bar no-print" aria-label="Parámetros de cotización">
+        <details id="settings-details" open>
+            <summary class="settings-summary"><span>Parámetros de cotización</span><span class="settings-summary-rate" id="mobile-rate-label">Bs. 1.009,72 / €</span></summary>
+        <div class="settings-inner">
+            <div class="rate-setting">
+                <label for="input-rate-eur">Tasa Euro BCV <span id="rate-timestamp">Manual</span></label>
+                <div class="rate-input"><input id="input-rate-eur" type="number" step="0.01" min="0.01" value="1009.72"><span>Bs. / €</span></div>
             </div>
-
-            <div class="lg:col-span-8 bg-slate-50 border border-slate-200 rounded-xl p-3">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-xs font-extrabold uppercase text-slate-800">Escala y Perfil del Contribuyente</span>
-                    <span id="scale-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Nivel Medio</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <div>
-                        <label for="sel-profile" class="block text-[11px] font-bold text-slate-600 mb-1">Perfil</label>
-                        <select id="sel-profile" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-                            <option value="natural">Persona Natural</option>
-                            <option value="firma">Firma Personal</option>
-                            <option value="ordinario" selected>Contribuyente Ordinario</option>
-                            <option value="especial">Contrib. Especial</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="sel-complexity" class="block text-[11px] font-bold text-slate-600 mb-1">Complejidad</label>
-                        <select id="sel-complexity" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-                            <option value="low">Nivel Bajo</option>
-                            <option value="mid" selected>Nivel Medio</option>
-                            <option value="high">Nivel Alto</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="input-invoices" class="block text-[11px] font-bold text-slate-600 mb-1">Facturas / Mes</label>
-                        <input id="input-invoices" type="number" min="0" step="10" value="80" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-                    </div>
-                    <div>
-                        <label for="input-workers" class="block text-[11px] font-bold text-slate-600 mb-1">Trabajadores</label>
-                        <div class="flex items-center gap-1.5">
-                            <input id="input-workers" type="number" min="0" step="1" value="5" class="w-16 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-                            <label class="flex items-center gap-1 text-[11px] font-bold text-amber-700 cursor-pointer">
-                                <input id="chk-urgent" type="checkbox"> Urg.
-                            </label>
-                        </div>
-                    </div>
-                </div>
+            <div class="profile-setting">
+                <label for="sel-profile">Perfil del contribuyente</label>
+                <select id="sel-profile">
+                    <option value="natural">Persona Natural</option>
+                    <option value="firma">Firma Personal</option>
+                    <option value="ordinario" selected>Contribuyente Ordinario</option>
+                    <option value="especial">Contrib. Especial</option>
+                </select>
             </div>
+            <div class="complexity-setting">
+                <label for="sel-complexity">Complejidad <span id="scale-badge" class="sr-only">Nivel Medio</span></label>
+                <select id="sel-complexity">
+                    <option value="low">Nivel Bajo</option>
+                    <option value="mid" selected>Nivel Medio</option>
+                    <option value="high">Nivel Alto</option>
+                </select>
+            </div>
+            <div class="number-setting">
+                <label for="input-invoices">Facturas / mes</label>
+                <input id="input-invoices" type="number" min="0" step="10" value="80">
+            </div>
+            <div class="number-setting">
+                <label for="input-workers">Trabajadores</label>
+                <input id="input-workers" type="number" min="0" step="1" value="5">
+            </div>
+            <label class="urgent-setting"><input id="chk-urgent" type="checkbox"><span>Urgente</span></label>
         </div>
+        </details>
     </section>
 
-    <!-- Contenido principal: DOS COLUMNAS SIEMPRE VISIBLES -->
-    <main class="max-w-[1440px] w-full mx-auto px-4 py-5 flex-1">
+    <main class="app-main">
+        <div class="workspace-heading no-print" data-professional>
+            <div><h2>Cotizaciones</h2><p>Selecciona servicios y prepara el presupuesto del cliente.</p></div>
+            <button type="button" data-click-action="startNewQuote" class="button button-secondary">+ Nueva cotización</button>
+        </div>
         <div id="workspace-grid" class="workspace-grid">
-
-            <!-- PANEL IZQUIERDO: CATÁLOGO DE SERVICIOS -->
-            <section id="catalog-panel" class="no-print space-y-3">
-                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div>
-                            <h2 class="text-sm font-extrabold text-slate-900">Catálogo de Servicios Contables, Tributarios, Parafiscales y Jurídicos</h2>
-                            <p class="text-xs text-slate-500">Tarifas ancladas al Euro BCV • Sin etiquetas de plan emprendedor</p>
-                        </div>
-                        <input id="input-search" type="text" placeholder="Buscar IVA, IVSS, CONATEL, contrato..." class="w-full sm:w-64 px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+            <section id="catalog-panel" class="catalog-panel no-print" aria-labelledby="catalog-heading">
+                <div class="catalog-heading">
+                    <div class="section-heading">
+                        <h3 id="catalog-heading">Catálogo de servicios</h3>
+                        <span id="catalog-count" class="muted-text" aria-live="polite"></span>
                     </div>
-                    <div id="area-tabs" class="flex flex-wrap gap-1.5"></div>
+                    <div class="search-field">
+                        <span class="search-icon" aria-hidden="true"></span>
+                        <input id="input-search" type="search" aria-label="Buscar servicios" placeholder="Buscar por nombre o descripción…">
+                    </div>
+                    <div id="area-tabs" class="area-tabs" role="group" aria-label="Filtrar por área"></div>
                 </div>
-
-                <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div id="services-grid" class="services-grid"></div>
             </section>
 
-            <!-- PANEL DERECHO: PRESUPUESTO / COTIZACIÓN SIEMPRE VISIBLE -->
-            <section id="quote-panel" class="bg-white border border-slate-200 rounded-2xl shadow-md overflow-hidden">
-                <!-- Membrete -->
-                <div class="bg-slate-900 text-white p-5">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-                                    PRESUPUESTO / COTIZACIÓN
-                                </span>
-                                <span id="quote-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">
-                                    Borrador
-                                </span>
+            <section id="quote-panel" class="quote-panel" aria-labelledby="quote-heading">
+                <div class="quote-panel-heading no-print">
+                    <div class="section-heading"><h3 id="quote-heading">Presupuesto</h3><a href="#quote-items-list" id="quote-item-count" class="text-button" title="Ir a los servicios del presupuesto">0 servicios</a></div>
+                    <button type="button" data-professional data-click-action="switchMode" data-arg0="true" class="text-button preview-button">Previsualizar</button>
+                </div>
+                <div class="quote-scroll">
+                    <div class="quote-document">
+                        <div class="document-header">
+                            <div class="document-firm">
+                                <h2 id="q-firm-name">OficonTyp — Consultoría Contable y Jurídica</h2>
+                                <p id="q-firm-meta">RIF: J-40123456-7 • Socopó, Barinas • 0414-0000000</p>
+                                <p id="q-firm-titular">Titular: Lic. / Abg. Titular • CPC / Inpreabogado</p>
                             </div>
-                            <h2 id="q-firm-name" class="text-base font-extrabold">OficonTyp — Consultoría Contable y Jurídica</h2>
-                            <p id="q-firm-meta" class="text-xs text-slate-300 mt-0.5">RIF: J-40123456-7 • Socopó, Barinas • 0414-0000000</p>
-                            <p id="q-firm-titular" class="text-xs text-sky-300 mt-0.5">Titular: Lic. / Abg. Titular • CPC / Inpreabogado</p>
+                            <div class="document-meta">
+                                <div class="document-meta-top"><span>Cotización</span><span id="quote-status-badge" class="document-status">Borrador</span></div>
+                                <strong id="q-number">COT-2026-001</strong>
+                                <div>Emisión: <strong id="q-issue"></strong></div>
+                                <div>Vence: <strong id="q-expiry"></strong></div>
+                            </div>
                         </div>
+                        <section class="document-section customer-section">
+                            <div class="section-heading"><h3>Datos del cliente</h3><span id="q-profile-label" class="profile-tag">Contribuyente Ordinario</span></div>
+                            <div class="customer-grid">
+                                <div class="field field-wide">
+                                    <label for="cli-name">Razón social / Nombre</label>
+                                    <input id="cli-name" type="text" placeholder="Ej. Inversiones Los Llanos, C.A.">
+                                </div>
+                                <div class="field"><label for="cli-rif">RIF / Cédula</label><input id="cli-rif" type="text" placeholder="J-40987654-3"></div>
+                                <div class="field"><label for="cli-phone">Teléfono / WhatsApp</label><input id="cli-phone" type="text" placeholder="0414-1234567"></div>
+                                <div class="field"><label for="cli-email">Correo electrónico</label><input id="cli-email" type="email" placeholder="correo@empresa.com"></div>
+                                <div class="field"><label for="cli-validity">Vigencia (días)</label><input id="cli-validity" type="number" min="1" max="90" value="5"></div>
+                            </div>
+                        </section>
 
-                        <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-right shrink-0">
-                            <div class="text-[10px] uppercase text-slate-400">Cotización N°</div>
-                            <div id="q-number" class="font-mono text-sm font-extrabold text-amber-300">COT-2026-001</div>
-                            <div class="text-[11px] text-slate-200">Emisión: <strong id="q-issue"></strong></div>
-                            <div class="text-[11px] text-emerald-300">Vence: <strong id="q-expiry"></strong></div>
-                        </div>
+                        <section class="document-section">
+                            <div class="section-heading">
+                                <h3>Servicios del presupuesto</h3>
+                                <button type="button" data-professional data-click-action="clearQuoteItems" class="text-button danger-text no-print">Vaciar</button>
+                            </div>
+                            <div id="quote-items-list" class="quote-items-list"></div>
+                        </section>
+
+                        <section class="document-section para-section">
+                            <div class="section-heading"><h3>Parafiscales y gestiones</h3><button type="button" data-professional data-click-action="loadDefaultParafiscales" class="text-button no-print">Restablecer rubros</button></div>
+                            <div class="para-mode no-print"><label for="sel-parafiscal-mode">Tratamiento de honorarios</label><select id="sel-parafiscal-mode">
+                                <option value="annex">Anexo / Subtotal Separado</option>
+                                <option value="include">Incluir en Total General</option>
+                            </select></div>
+                            <div id="parafiscales-list" class="para-list"></div>
+                            <div class="document-note"><strong>Importante:</strong> los montos corresponden exclusivamente a honorarios profesionales por cálculo, elaboración o gestión. Los pagos de planillas, aportes patronales/laborales, tasas o tributos ante entes oficiales corren por cuenta del contribuyente.</div>
+                        </section>
+
+                        <section id="adjustment-box" class="document-section adjustment-section no-print">
+                            <div class="section-heading"><h3>Ajuste global</h3></div>
+                            <div class="adjustment-grid">
+                                <div class="field"><label for="input-adj-eur">Importe (€)</label><input id="input-adj-eur" type="number" step="1" value="0"></div>
+                                <div class="field"><label for="input-adj-reason">Motivo (opcional)</label><input id="input-adj-reason" type="text" placeholder="Descuento o recargo"></div>
+                            </div>
+                            <p class="field-help">Importe negativo para descuento; positivo para recargo.</p>
+                        </section>
+
+                        <section id="quote-totals" class="document-section totals-section">
+                            <h3>Resumen de importes</h3>
+                            <div class="total-line"><span>Subtotal servicios principales</span><strong id="tot-subtotal-eur">0,00 €</strong></div>
+                            <div class="total-line"><span id="lbl-para-subtotal">Subtotal Parafiscales / Gestiones (Anexo):</span><strong id="tot-para-eur">0,00 €</strong></div>
+                            <div id="row-adj-summary" class="total-line hidden"><span id="lbl-adj-reason">Ajuste / Descuento:</span><strong id="tot-adj-eur">0,00 €</strong></div>
+                            <div class="total-line"><span>Tasa Euro BCV aplicada</span><strong id="tot-rate-display">Bs. 1.009,72 / €</strong></div>
+                            <div class="document-total">
+                                <div><span id="lbl-total-eur">Total general (€)</span><strong id="tot-general-eur">0,00 €</strong></div>
+                                <div><span>Equivalente (Bs.)</span><strong id="tot-general-bs">Bs. 0,00</strong></div>
+                            </div>
+                            <div id="annex-grand-row" class="total-line annex-total hidden"><span>Total referencial con anexo</span><strong id="tot-grand-eur">0,00 €</strong></div>
+                        </section>
+
+                        <div id="client-note-box" class="document-note client-note hidden"><strong>Observación del cliente</strong><p id="client-note-text"></p></div>
+                        <div class="document-note"><strong>Cláusula cambiaria:</strong> <span id="q-clause"></span></div>
+                        <section class="signature-section">
+                            <div class="no-print">
+                                <h3>Firma y sello</h3>
+                                <p id="q-sig-status" class="text-[11px] text-slate-600">Sin imagen cargada (se mostrará firma escrita).</p>
+                                <button type="button" data-professional data-click-action="openFirmModal" class="text-button">Cargar o cambiar firma</button>
+                            </div>
+                            <div class="signature-block">
+                                <img id="q-sig-img" class="signature-img hidden" alt="Firma y sello del profesional">
+                                <div class="signature-line"><strong id="q-sig-titular">Lic. / Abg. Titular</strong><div id="q-sig-reg">CPC / Inpreabogado • RIF J-40123456-7</div></div>
+                            </div>
+                        </section>
                     </div>
                 </div>
-
-                <div class="p-5 space-y-4">
-                    <!-- Datos del Cliente -->
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-                        <div class="flex items-center justify-between mb-2">
-                            <h3 class="text-xs font-extrabold uppercase text-slate-800">Datos del Cliente / Contribuyente</h3>
-                            <span id="q-profile-label" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Contribuyente Ordinario</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div class="sm:col-span-2">
-                                <label for="cli-name" class="block text-[11px] font-bold text-slate-600 mb-1">Razón Social / Nombre</label>
-                                <input id="cli-name" type="text" placeholder="Ej. Inversiones Los Llanos, C.A." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
-                            </div>
-                            <div>
-                                <label for="cli-rif" class="block text-[11px] font-bold text-slate-600 mb-1">RIF / Cédula</label>
-                                <input id="cli-rif" type="text" placeholder="Ej. J-40987654-3" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
-                            </div>
-                            <div>
-                                <label for="cli-phone" class="block text-[11px] font-bold text-slate-600 mb-1">Teléfono / WhatsApp</label>
-                                <input id="cli-phone" type="text" placeholder="Ej. 0414-1234567" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
-                            </div>
-                            <div>
-                                <label for="cli-email" class="block text-[11px] font-bold text-slate-600 mb-1">Correo Electrónico</label>
-                                <input id="cli-email" type="email" placeholder="Ej. administracion@empresa.com" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
-                            </div>
-                            <div>
-                                <label for="cli-validity" class="block text-[11px] font-bold text-slate-600 mb-1">Vigencia (días)</label>
-                                <input id="cli-validity" type="number" min="1" max="90" value="5" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
-                            </div>
-                        </div>
+                <div id="pro-actions" class="quote-actionbar no-print">
+                    <div class="live-summary">
+                        <div><span>Total general</span><strong id="live-total-eur">0,00 €</strong></div>
+                        <span id="live-total-bs">Bs. 0,00</span>
+                        <a href="#quote-totals" class="text-button">Ver desglose</a>
                     </div>
-
-                    <!-- Renglones principales de Contabilidad / Servicios -->
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <h3 class="text-xs font-extrabold uppercase text-slate-800">Renglones del Presupuesto (Honorarios Principales)</h3>
-                            <button type="button" data-professional data-click-action="clearQuoteItems" class="no-print text-[11px] font-bold text-rose-600 hover:underline">Vaciar todo</button>
-                        </div>
-                        <div id="quote-items-list" class="space-y-2.5"></div>
+                    <div class="primary-actions">
+                        <button type="button" data-click-action="saveQuoteToHistory" data-arg0="Enviado" class="button button-primary">Guardar en historial</button>
+                        <button type="button" data-click-action="printQuote" class="button button-secondary">Imprimir PDF</button>
+                        <button type="button" data-click-action="openClientWhatsApp" class="button button-secondary">WhatsApp</button>
                     </div>
-
-                    <!-- BLOQUE SEPARADO Y TOGGLEABLE: PARAFISCALES Y GESTIONES ADICIONALES -->
-                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-xs font-extrabold uppercase text-indigo-950">Parafiscales y Gestiones Adicionales</h3>
-                                <p class="text-[11px] text-indigo-800">IVSS, PIE, BANAVIH, INCES, Ministerio del Trabajo (MPPPST), CONATEL y Otros</p>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2 no-print">
-                                <button type="button" data-professional data-click-action="loadDefaultParafiscales" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-300 text-[11px] font-bold text-indigo-900">
-                                    Cargar Rubros Base
-                                </button>
-                                <select id="sel-parafiscal-mode" class="px-2 py-1 rounded-lg border border-indigo-300 bg-white text-[11px] font-bold text-indigo-950">
-                                    <option value="annex">Anexo / Subtotal Separado</option>
-                                    <option value="include">Incluir en Total General</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div id="parafiscales-list" class="space-y-2"></div>
-
-                        <div class="text-[11px] text-indigo-950 bg-white/80 border border-indigo-200 rounded-lg px-3 py-2">
-                            <strong>Nota de separación:</strong> Los montos aquí indicados corresponden exclusivamente a <strong>honorarios profesionales</strong> por cálculo, elaboración o gestión. Los pagos de planillas, aportes patronales/laborales, tasas o tributos ante entes oficiales corren por cuenta del contribuyente.
-                        </div>
+                    <div class="secondary-actions">
+                        <button type="button" data-click-action="copyQuoteWhatsApp" class="text-button">Copiar texto</button>
+                        <button type="button" data-click-action="exportQuoteCSV" class="text-button">Exportar CSV / Excel</button>
                     </div>
-
-                    <!-- Ajuste / Descuento global -->
-                    <div id="adjustment-box" class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2 no-print">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label for="input-adj-eur" class="text-xs font-bold text-blue-950">
-                                Ajuste / Descuento Global (€) <span class="font-normal text-blue-800">(- descuento / + recargo)</span>
-                            </label>
-                            <div class="flex items-center gap-1">
-                                <input id="input-adj-eur" type="number" step="1" value="0" class="w-24 px-2 py-1 rounded-lg border border-blue-300 bg-white text-xs font-extrabold text-right">
-                                <span class="text-xs font-extrabold text-blue-950">€</span>
-                            </div>
-                        </div>
-                        <input id="input-adj-reason" type="text" placeholder="Motivo del ajuste o descuento (opcional)" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs">
+                </div>
+                <div id="client-actions" class="quote-actionbar client-actionbar hidden no-print">
+                    <div class="primary-actions">
+                        <button type="button" data-click-action="acceptProposal" class="button button-primary">Aceptar propuesta</button>
+                        <button type="button" data-click-action="openModal" data-arg0="modal-revision" class="button button-secondary">Solicitar revisión</button>
+                        <button type="button" data-click-action="printQuote" class="button button-secondary">Imprimir PDF</button>
                     </div>
-
-                    <!-- Subtotales y Totales en € y Bs. -->
-                    <div class="border-t-2 border-slate-200 pt-3 space-y-2">
-                        <div class="flex justify-between text-xs text-slate-600">
-                            <span>Subtotal Servicios Principales:</span>
-                            <strong id="tot-subtotal-eur" class="text-slate-900">0,00 €</strong>
-                        </div>
-                        <div class="flex justify-between text-xs text-indigo-900">
-                            <span id="lbl-para-subtotal">Subtotal Parafiscales / Gestiones (Anexo):</span>
-                            <strong id="tot-para-eur">0,00 €</strong>
-                        </div>
-                        <div id="row-adj-summary" class="hidden flex justify-between text-xs">
-                            <span id="lbl-adj-reason">Ajuste / Descuento:</span>
-                            <strong id="tot-adj-eur">0,00 €</strong>
-                        </div>
-                        <div class="flex justify-between text-xs text-slate-600">
-                            <span>Tasa Euro BCV aplicada:</span>
-                            <strong id="tot-rate-display" class="text-slate-900">Bs. 1.009,72 / €</strong>
-                        </div>
-
-                        <div class="bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 flex items-center justify-between">
-                            <div>
-                                <div id="lbl-total-eur" class="text-xs font-extrabold uppercase text-slate-900">Total General (€)</div>
-                                <div class="text-[11px] text-slate-500">Anclado al Euro BCV</div>
-                            </div>
-                            <div id="tot-general-eur" class="text-xl font-extrabold text-slate-900">0,00 €</div>
-                        </div>
-
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 flex items-center justify-between">
-                            <div>
-                                <div class="text-xs font-extrabold uppercase text-emerald-900">Total Equivalente (Bs.)</div>
-                                <div class="text-[11px] text-emerald-700">Conversión directa BCV</div>
-                            </div>
-                            <div id="tot-general-bs" class="text-lg font-extrabold text-emerald-700">Bs. 0,00</div>
-                        </div>
-
-                        <div id="annex-grand-row" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-2 flex items-center justify-between text-xs">
-                            <span class="font-bold text-indigo-950">Total Referencial (Servicios + Anexo Parafiscales):</span>
-                            <strong id="tot-grand-eur" class="text-indigo-950">0,00 €</strong>
-                        </div>
-                    </div>
-
-                    <!-- Observación del cliente -->
-                    <div id="client-note-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
-                        <strong>Observación del Cliente:</strong>
-                        <p id="client-note-text" class="mt-1 italic"></p>
-                    </div>
-
-                    <!-- Cláusula cambiaria -->
-                    <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-xs text-slate-700">
-                        <strong class="text-amber-900">Cláusula Cambiaria:</strong>
-                        <span id="q-clause"></span>
-                    </div>
-
-                    <!-- Firma y Sello del Profesional -->
-                    <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3.5 flex flex-wrap items-end justify-between gap-4">
-                        <div class="space-y-1 no-print">
-                            <div class="text-xs font-extrabold text-slate-900">Firma y Sello del Profesional</div>
-                            <p id="q-sig-status" class="text-[11px] text-slate-600">Sin imagen cargada (se mostrará firma escrita).</p>
-                            <button type="button" data-professional data-click-action="openFirmModal" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">
-                                Cargar / Cambiar Firma y Sello
-                            </button>
-                        </div>
-
-                        <div class="flex flex-col items-center min-w-[210px] text-center ml-auto">
-                            <img id="q-sig-img" class="signature-img hidden" alt="Firma y sello del profesional">
-                            <div class="border-t border-slate-500 pt-1 w-full text-xs">
-                                <strong id="q-sig-titular">Lic. / Abg. Titular</strong>
-                                <div id="q-sig-reg" class="text-[11px] text-slate-600">CPC / Inpreabogado • RIF J-40123456-7</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Acciones Modo Profesional -->
-                    <div id="pro-actions" class="space-y-2 no-print">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button type="button" data-click-action="printQuote" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-                                1. Guardar / Imprimir PDF
-                            </button>
-                            <button type="button" data-click-action="openClientWhatsApp" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                                2. Abrir WhatsApp Cliente
-                            </button>
-                            <button type="button" data-click-action="copyQuoteWhatsApp" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 text-xs font-bold">
-                                Copiar Texto WhatsApp
-                            </button>
-                            <button type="button" data-click-action="saveQuoteToHistory" data-arg0="Enviado" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
-                                Guardar en Historial
-                            </button>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <button type="button" data-click-action="exportQuoteCSV" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold">
-                                Exportar CSV / Excel
-                            </button>
-                            <button type="button" data-click-action="startNewQuote" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold">
-                                Nueva Cotización
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Acciones Vista Cliente -->
-                    <div id="client-actions" class="hidden space-y-2 pt-2 border-t border-slate-200 no-print">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button type="button" data-click-action="acceptProposal" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                                Aceptar Propuesta
-                            </button>
-                            <button type="button" data-click-action="openModal" data-arg0="modal-revision" class="px-3 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
-                                Solicitar Revisión
-                            </button>
-                            <button type="button" data-click-action="printQuote" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
-                                1. Guardar / Imprimir PDF
-                            </button>
-                            <button type="button" data-click-action="exportQuoteCSV" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold">
-                                Exportar CSV / Excel
-                            </button>
-                        </div>
-                    </div>
+                    <div class="secondary-actions"><button type="button" data-click-action="exportQuoteCSV" class="text-button">Exportar CSV / Excel</button></div>
                 </div>
             </section>
         </div>
     </main>
+    <nav class="mobile-jump no-print" data-professional aria-label="Accesos rápidos de cotización">
+        <a href="#pro-rate-bar">Parámetros</a>
+        <a href="#catalog-panel">Catálogo</a>
+        <a href="#quote-panel">Presupuesto <strong id="mobile-quote-total">0,00 €</strong></a>
+    </nav>
 
     <!-- Modal: Firma, Sello y PIN Opcional -->
-    <div id="modal-firm" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+    <div id="modal-firm" role="dialog" aria-modal="true" aria-labelledby="modal-firm-title" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg p-5 max-h-[90vh] overflow-y-auto space-y-3">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
-                <h3 class="text-sm font-extrabold text-slate-900">Firma, Sello y PIN Opcional</h3>
+                <h3 id="modal-firm-title" class="text-sm font-extrabold text-slate-900">Firma, Sello y PIN Opcional</h3>
                 <button type="button" data-click-action="closeModal" data-arg0="modal-firm" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold">Cerrar</button>
             </div>
             <form id="form-firm" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombre de la Firma</label>
+                    <label for="cfg-firm-name" class="block text-xs font-bold text-slate-600 mb-1">Nombre de la Firma</label>
                     <input id="cfg-firm-name" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">RIF de la Firma</label>
-                        <input id="cfg-firm-rif" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <label for="cfg-firm-rif" class="block text-xs font-bold text-slate-600 mb-1">RIF de la Firma</label>
+                    <input id="cfg-firm-rif" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Ciudad / Teléfono</label>
-                        <input id="cfg-firm-phone" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <label for="cfg-firm-phone" class="block text-xs font-bold text-slate-600 mb-1">Ciudad / Teléfono</label>
+                    <input id="cfg-firm-phone" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Profesional Titular</label>
-                        <input id="cfg-firm-titular" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <label for="cfg-firm-titular" class="block text-xs font-bold text-slate-600 mb-1">Profesional Titular</label>
+                    <input id="cfg-firm-titular" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">CPC / Inpreabogado</label>
-                        <input id="cfg-firm-reg" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <label for="cfg-firm-reg" class="block text-xs font-bold text-slate-600 mb-1">CPC / Inpreabogado</label>
+                    <input id="cfg-firm-reg" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                     </div>
                 </div>
 
@@ -417,7 +269,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Cláusula Cambiaria</label>
+                    <label for="cfg-firm-clause" class="block text-xs font-bold text-slate-600 mb-1">Cláusula Cambiaria</label>
                     <textarea id="cfg-firm-clause" rows="3" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs"></textarea>
                 </div>
 
@@ -438,10 +290,10 @@
     </div>
 
     <!-- Modal: Tarifas / Exportar / Importar / Reset -->
-    <div id="modal-tariffs" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+    <div id="modal-tariffs" role="dialog" aria-modal="true" aria-labelledby="modal-tariffs-title" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 class="text-sm font-extrabold text-slate-900">Tarifas Anuales (JSON) y Restablecimiento</h3>
+                <h3 id="modal-tariffs-title" class="text-sm font-extrabold text-slate-900">Tarifas Anuales (JSON) y Restablecimiento</h3>
                 <button type="button" data-click-action="closeModal" data-arg0="modal-tariffs" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold">Cerrar</button>
             </div>
             <p class="text-xs text-slate-600">
@@ -451,7 +303,7 @@
                 <button type="button" data-click-action="exportTariffsJSON" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Exportar Tarifas JSON</button>
                 <label class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">
                     Importar Tarifas JSON
-                    <input id="input-import-tariffs" type="file" accept="application/json" class="hidden">
+                    <input id="input-import-tariffs" type="file" accept="application/json" class="sr-only">
                 </label>
                 <button type="button" data-click-action="resetTariffsToDefault" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Restablecer Base</button>
             </div>
@@ -459,14 +311,14 @@
     </div>
 
     <!-- Modal: PIN opcional -->
-    <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+    <div id="modal-pin" role="dialog" aria-modal="true" aria-labelledby="modal-pin-title" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 class="text-sm font-extrabold text-slate-900">PIN de Modo Profesional</h3>
+                <h3 id="modal-pin-title" class="text-sm font-extrabold text-slate-900">PIN de Modo Profesional</h3>
                 <button type="button" data-click-action="closeModal" data-arg0="modal-pin" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold">Cerrar</button>
             </div>
             <form id="form-pin" class="space-y-3">
-                <input id="input-pin-check" type="password" required placeholder="Ingrese su PIN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-mono font-bold">
+                <input id="input-pin-check" aria-label="PIN de modo profesional" type="password" required placeholder="Ingrese su PIN" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-mono font-bold">
                 <div class="flex justify-end gap-2">
                     <button type="button" data-click-action="closeModal" data-arg0="modal-pin" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold">Cancelar</button>
                     <button type="submit" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Desbloquear</button>
@@ -476,21 +328,21 @@
     </div>
 
     <!-- Modal: Nuevo Servicio -->
-    <div id="modal-new-service" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+    <div id="modal-new-service" role="dialog" aria-modal="true" aria-labelledby="modal-new-service-title" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 class="text-sm font-extrabold text-slate-900">Agregar Servicio al Catálogo</h3>
+                <h3 id="modal-new-service-title" class="text-sm font-extrabold text-slate-900">Agregar Servicio al Catálogo</h3>
                 <button type="button" data-click-action="closeModal" data-arg0="modal-new-service" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold">Cerrar</button>
             </div>
             <form id="form-new-service" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombre del Servicio</label>
+                    <label for="ns-name" class="block text-xs font-bold text-slate-600 mb-1">Nombre del Servicio</label>
                     <input id="ns-name" type="text" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Área</label>
-                        <select id="ns-area" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <label for="ns-area" class="block text-xs font-bold text-slate-600 mb-1">Área</label>
+                    <select id="ns-area" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs">
                             <option value="contabilidad">Contabilidad</option>
                             <option value="tributos">Tributos</option>
                             <option value="parafiscales">Parafiscales</option>
@@ -499,9 +351,11 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Frecuencia</label>
-                        <select id="ns-freq" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <label for="ns-freq" class="block text-xs font-bold text-slate-600 mb-1">Frecuencia</label>
+                    <select id="ns-freq" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs">
                             <option value="Mensual">Mensual</option>
+                            <option value="Quincenal">Quincenal</option>
+                            <option value="Por trabajador">Por trabajador</option>
                             <option value="Trimestral">Trimestral</option>
                             <option value="Puntual">Puntual</option>
                             <option value="Anual">Anual</option>
@@ -510,16 +364,16 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Mínimo (€)</label>
-                        <input id="ns-min" type="number" min="1" value="60" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <label for="ns-min" class="block text-xs font-bold text-slate-600 mb-1">Mínimo (€)</label>
+                    <input id="ns-min" type="number" min="1" value="60" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Máximo (€)</label>
-                        <input id="ns-max" type="number" min="1" value="140" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+                        <label for="ns-max" class="block text-xs font-bold text-slate-600 mb-1">Máximo (€)</label>
+                    <input id="ns-max" type="number" min="1" value="140" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Alcance</label>
+                    <label for="ns-scope" class="block text-xs font-bold text-slate-600 mb-1">Alcance</label>
                     <textarea id="ns-scope" rows="2" required class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs"></textarea>
                 </div>
                 <div class="flex justify-end gap-2">
@@ -531,10 +385,10 @@
     </div>
 
     <!-- Modal: Historial -->
-    <div id="modal-history" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+    <div id="modal-history" role="dialog" aria-modal="true" aria-labelledby="modal-history-title" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl p-5 max-h-[88vh] overflow-y-auto space-y-3">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 class="text-sm font-extrabold text-slate-900">Historial de Cotizaciones</h3>
+                <h3 id="modal-history-title" class="text-sm font-extrabold text-slate-900">Historial de Cotizaciones</h3>
                 <button type="button" data-click-action="closeModal" data-arg0="modal-history" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold">Cerrar</button>
             </div>
             <div id="history-list" class="space-y-2"></div>
@@ -542,14 +396,14 @@
     </div>
 
     <!-- Modal: Solicitar Revisión -->
-    <div id="modal-revision" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
+    <div id="modal-revision" role="dialog" aria-modal="true" aria-labelledby="modal-revision-title" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                <h3 class="text-sm font-extrabold text-slate-900">Solicitar Revisión de Propuesta</h3>
+                <h3 id="modal-revision-title" class="text-sm font-extrabold text-slate-900">Solicitar Revisión de Propuesta</h3>
                 <button type="button" data-click-action="closeModal" data-arg0="modal-revision" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold">Cerrar</button>
             </div>
             <form id="form-revision" class="space-y-3">
-                <textarea id="input-revision-text" rows="3" required placeholder="Indique qué desea ajustar o consultar..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+                <textarea id="input-revision-text" aria-label="Observación del cliente" rows="3" required placeholder="Indique qué desea ajustar o consultar..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
                 <div class="flex justify-end gap-2">
                     <button type="button" data-click-action="closeModal" data-arg0="modal-revision" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold">Cancelar</button>
                     <button type="submit" class="px-4 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">Enviar Observación</button>
