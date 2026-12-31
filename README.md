@@ -38,14 +38,15 @@ src/
     catalog.js            Catálogo, filtros, búsqueda y adición de servicios
     pricing.js            Precios, honorarios, moneda y totales
     quote.js              Renglones del presupuesto y su presentación
+    quote-presentation.js Datos y etiquetas comunes del documento y las exportaciones
     parafiscales.js       Rubros adicionales
     firm.js               Firma y modos profesional/cliente
     tariffs.js            Validación y respaldo de tarifas
     history.js            Historial y estados de cotizaciones
     storage.js            Persistencia local
-    exports.js            CSV, WhatsApp
+    exports.js            CSV, WhatsApp y copia de texto
     ui.js                 Modales y notificaciones
-tests/                    Pruebas de cálculos y navegador
+tests/                    Pruebas de cálculos, exportaciones y navegador
 ```
 
 ## Desplegar en Vercel
@@ -64,10 +65,14 @@ tests/                    Pruebas de cálculos y navegador
 - En escritorio, catálogo y presupuesto tienen desplazamiento independiente. El total y las acciones
   principales permanecen visibles mientras se edita la propuesta.
 - En móvil y tablet, los accesos inferiores llevan a los parámetros, catálogo y presupuesto.
-- La vista cliente conserva un documento de lectura sin herramientas internas. La impresión PDF
-  usa el documento completo y oculta la navegación y los controles de edición.
-- Los precios, las reglas de cotización, las claves de almacenamiento, los estados, la firma,
-  las exportaciones y el PIN siguen empleando los módulos existentes.
+- La vista cliente y la impresión PDF presentan los datos de contacto disponibles, los servicios cotizados
+  y únicamente los rubros parafiscales activos. Los importes por renglón se muestran en euros; los totales
+  incluyen su equivalente en bolívares. No aparecen navegación ni controles internos.
+- Las acciones secundarias se agrupan en Compartir / Exportar. El CSV conserva los importes individuales
+  en ambas monedas. WhatsApp, copia de texto, CSV y PDF distinguen descuentos, recargos y anexos
+  parafiscales separados del total principal.
+- Los precios, las reglas de cotización, las claves de almacenamiento, los estados, la firma y el PIN
+  siguen empleando los módulos existentes.
 
 ## Datos y alcance
 
@@ -75,7 +80,7 @@ tests/                    Pruebas de cálculos y navegador
   nóminas quincenales y mensuales (18 servicios en total). Sus tarifas son referencias editables.
 - En prestaciones sociales, la cantidad del renglón representa el número de trabajadores a liquidar.
   En nóminas, representa el número de períodos cotizados; el número de trabajadores se configura en el cotizador.
-- Se conservan las reglas de honorarios, los parafiscales y el diseño del HTML original.
+- Se conservan las reglas de honorarios y los parafiscales; la presentación se organiza para el trabajo profesional.
 - La tasa inicial del archivo original es ilustrativa; introduce la tasa BCV aplicable antes de emitir el presupuesto.
   La aplicación no consulta ni verifica tasas en internet.
 - Firma, servicios personalizados, tarifas e historial se conservan en localStorage, con las mismas claves de antes.

@@ -12,16 +12,14 @@ export function loadDefaultParafiscales() {
     toast('Rubros base de parafiscales cargados.', 'info');
 }
 
-export function renderParafiscales() {
+export function renderParafiscales(openInactive = false) {
     const box = document.getElementById('parafiscales-list');
-    const rows = state.clientView ? state.parafiscales.filter(p => p.enabled) : state.parafiscales;
+    const keepOpen = openInactive || box.querySelector('.inactive-parafiscales')?.open || false;
+    const active = state.parafiscales.filter(p => p.enabled);
+    const inactive = state.clientView ? [] : state.parafiscales.filter(p => !p.enabled);
+    document.getElementById('para-section').dataset.hasActive = String(active.length > 0);
 
-    if (!rows.length) {
-        box.innerHTML = '<div class="empty-state">Sin rubros de parafiscales activos en esta propuesta.</div>';
-        return;
-    }
-
-    box.innerHTML = rows.map(p => {
+    const rowMarkup = p => {
         const realIdx = state.parafiscales.findIndex(x => x.id === p.id);
         const subEur = p.enabled ? p.unitEur * p.qty : 0;
         return `
@@ -40,14 +38,20 @@ export function renderParafiscales() {
                 </div>
             </div>
         `;
-    }).join('');
+    };
+    const activeMarkup = active.length ? active.map(rowMarkup).join('') : '<div class="empty-state no-print">Sin rubros activos.</div>';
+    const inactiveMarkup = inactive.length ? `<details class="inactive-parafiscales no-print" ${keepOpen ? 'open' : ''}>
+        <summary>Otros rubros disponibles (${inactive.length})</summary>
+        <div class="inactive-list">${inactive.map(rowMarkup).join('')}</div>
+    </details>` : '';
+    box.innerHTML = activeMarkup + inactiveMarkup;
 }
 
 export function toggleParafiscal(idx, enabled) {
     if (state.clientView) return;
     if (!state.parafiscales[idx]) return;
     state.parafiscales[idx].enabled = enabled;
-    renderParafiscales();
+    renderParafiscales(!enabled);
     renderQuote();
 }
 

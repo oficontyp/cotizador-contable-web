@@ -52,9 +52,20 @@ try {
     await page.locator('[data-click-action="saveQuoteToHistory"]').click();
     assert.equal(await page.locator('#history-badge').textContent(), '1');
     const number = await page.locator('#q-number').textContent();
+    await page.locator('#pro-actions .output-menu summary').click();
     const download = page.waitForEvent('download');
     await page.locator('#pro-actions [data-click-action="exportQuoteCSV"]').click();
-    assert.equal((await download).suggestedFilename(), number + '.csv');
+    const exported = await download;
+    assert.equal(exported.suggestedFilename(), number + '.csv');
+    assert.equal(await page.locator('#pro-actions .output-menu').evaluate(el => el.open), false);
+    // WhatsApp is verified with a stub; no external message or navigation is sent.
+    await page.evaluate(() => { window.open = url => { window.testWhatsAppUrl = url; }; });
+    await page.locator('#pro-actions .output-menu summary').click();
+    await page.locator('[data-click-action="openClientWhatsApp"]').click();
+    assert.match(await page.evaluate(() => decodeURIComponent(window.testWhatsAppUrl)), /Total general/);
+    await page.locator('#pro-actions .output-menu summary').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#pro-actions .output-menu').evaluate(el => el.open), false);
     await page.locator('header [data-click-action="openFirmModal"]').click();
     await page.locator('#cfg-pin-enabled').check();
     await page.locator('#cfg-pin-value').fill('6543');
@@ -64,6 +75,9 @@ try {
     assert.equal(await page.locator('#btn-mode-client').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('header [data-click-action="openFirmModal"]').isVisible(), false);
     assert.equal(await page.locator('#cli-name').getAttribute('readonly'), '');
+    assert.equal(await page.locator('#cli-name').isVisible(), false);
+    assert.equal(await page.locator('#doc-cli-name').textContent(), 'Empresa de prueba');
+    assert.equal(await page.locator('[data-client-detail="email"]').isVisible(), false);
     await page.locator('#btn-mode-pro').click();
     await page.locator('#input-pin-check').fill('1111');
     await page.locator('#form-pin button[type=submit]').click();
@@ -72,6 +86,9 @@ try {
     await page.locator('#form-pin button[type=submit]').click();
     assert.equal(await page.locator('#modal-pin').isVisible(), false);
     assert.equal(await page.locator('#catalog-panel').isVisible(), true);
+    assert.equal(await page.locator('#para-section .inactive-parafiscales').evaluate(el => el.open), false);
+    await page.locator('#para-section .inactive-parafiscales summary').click();
+    assert.equal(await page.locator('#para-section .inactive-parafiscales').evaluate(el => el.open), true);
     await page.locator('#btn-mode-client').click();
     await page.locator('[data-click-action="openModal"][data-arg0="modal-revision"]').click();
     await page.locator('#input-revision-text').fill('Revisar vigencia');
@@ -110,6 +127,8 @@ try {
     assert.equal(await page.locator('#quote-panel').isVisible(), true);
     assert.equal(await page.locator('#pro-actions').isVisible(), false);
     assert.equal(await page.locator('.quote-item-name.print-only').first().isVisible(), true);
+    assert.equal(await page.locator('#customer-document').isVisible(), true);
+    assert.equal(await page.locator('.inactive-parafiscales').isVisible(), false);
     assert.deepEqual(errors, []);
     console.log('OK: catálogo, búsqueda, cantidades, totales, historial, CSV, PIN, revisión/aceptación, servicios, tarifas, móvil, impresión, tarjetas, barra de resumen y teclado.');
 } finally {

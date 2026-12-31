@@ -45,7 +45,15 @@ const changes = {
 export function bindActions() {
     document.addEventListener('click', event => {
         const el = event.target.closest('[data-click-action]');
+        const outputMenu = el?.closest('.output-menu');
+        if (outputMenu) {
+            outputMenu.open = false;
+            outputMenu.querySelector('summary')?.focus({ preventScroll: true });
+        }
         if (el && Object.hasOwn(clicks, el.dataset.clickAction)) clicks[el.dataset.clickAction](el);
+        document.querySelectorAll('.output-menu[open]').forEach(menu => {
+            if (!menu.contains(event.target)) menu.open = false;
+        });
     });
     document.addEventListener('change', event => {
         const el = event.target.closest('[data-change-action]');

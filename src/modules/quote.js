@@ -1,5 +1,6 @@
 import { renderServices } from './catalog.js';
-import { fmtEur, fmtBs, getTotals } from './pricing.js';
+import { fmtEur, fmtBs } from './pricing.js';
+import { getQuotePresentation, readQuoteCustomer } from './quote-presentation.js';
 import { escapeHtml } from './ui.js';
 import { state } from '../state.js';
 
@@ -38,9 +39,21 @@ export function clearQuoteItems() {
     renderQuote();
 }
 
+export function syncQuoteCustomerDocument() {
+    const customer = readQuoteCustomer();
+    for (const [field, value] of Object.entries(customer)) {
+        document.getElementById(`doc-cli-${field}`).textContent = field === 'name' ? value || 'Cliente sin identificar' : value;
+        if (field !== 'name') {
+            document.querySelector(`[data-client-detail="${field}"]`).classList.toggle('hidden', !value);
+        }
+    }
+}
+
 export function renderQuote() {
+    syncQuoteCustomerDocument();
     const box = document.getElementById('quote-items-list');
     const count = state.quoteItems.length;
+    document.getElementById('services-section').dataset.hasItems = String(count > 0);
     document.getElementById('quote-item-count').textContent = `${count} ${count === 1 ? 'servicio' : 'servicios'}`;
     document.getElementById('tot-rate-display').textContent = `${fmtBs(state.rateEur)} / €`;
     document.getElementById('mobile-rate-label').textContent = `${fmtBs(state.rateEur)} / €`;
@@ -86,7 +99,7 @@ export function renderQuote() {
                         </div>
                         <div class="item-subtotal">
                             <strong>${fmtEur(subEur)}</strong>
-                            <span>${fmtBs(subBs)}</span>
+                            <span class="line-bs">${fmtBs(subBs)}</span>
                         </div>
                     </div>
                 </div>
@@ -94,35 +107,42 @@ export function renderQuote() {
         }).join('');
     }
 
-    const { subtotalEur, paraEur, includePara, totalEur, totalBs, grandEur } = getTotals();
+    const summary = getQuotePresentation();
+    const { subtotalEur, paraEur, includePara, totalEur, totalBs, grandEur, hasAnnex, adjEur, activePara } = summary;
     document.getElementById('tot-subtotal-eur').textContent = fmtEur(subtotalEur);
+    // Solo se omite una fila si no aporta ninguna información al resumen.
+    document.getElementById('subtotal-services-row').classList.toggle('hidden', !activePara.length && adjEur === 0);
+    document.getElementById('subtotal-para-row').classList.toggle('hidden', activePara.length === 0);
     document.getElementById('lbl-para-subtotal').textContent = includePara
-        ? 'Subtotal Parafiscales / Gestiones (Incluido):'
-        : 'Subtotal Parafiscales / Gestiones (Anexo):';
+        ? 'Parafiscales incluidos'
+        : 'Parafiscales (anexo separado)';
     document.getElementById('tot-para-eur').textContent = fmtEur(paraEur);
 
     const adjRow = document.getElementById('row-adj-summary');
-    if (state.adjEur !== 0) {
-        adjRow.classList.remove('hidden');
-        document.getElementById('lbl-adj-reason').textContent = state.adjReason || (state.adjEur < 0 ? 'Descuento global' : 'Recargo global');
+    adjRow.classList.toggle('hidden', adjEur === 0);
+    if (adjEur !== 0) {
+        document.getElementById('lbl-adj-reason').textContent = summary.adjustmentLabel;
         const adjEl = document.getElementById('tot-adj-eur');
-        adjEl.textContent = (state.adjEur > 0 ? '+ ' : '- ') + fmtEur(Math.abs(state.adjEur));
-        adjEl.className = state.adjEur < 0 ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold';
-    } else {
-        adjRow.classList.add('hidden');
+        adjEl.textContent = (adjEur > 0 ? '+ ' : '− ') + fmtEur(Math.abs(adjEur));
+        adjEl.className = adjEur < 0 ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold';
     }
-
+    document.getElementById('minimum-total-note').classList.toggle('hidden', !summary.limitedAtZero);
+    document.getElementById('lbl-total-eur').textContent = summary.totalLabel;
     document.getElementById('tot-general-eur').textContent = fmtEur(totalEur);
     document.getElementById('tot-general-bs').textContent = fmtBs(totalBs);
+    document.getElementById('live-total-label').textContent = hasAnnex ? 'Total principal' : 'Total general';
     document.getElementById('live-total-eur').textContent = fmtEur(totalEur);
     document.getElementById('live-total-bs').textContent = fmtBs(totalBs);
+    const liveAnnex = document.getElementById('live-annex');
+    liveAnnex.classList.toggle('hidden', !hasAnnex);
+    liveAnnex.textContent = hasAnnex ? `+ Anexo: ${fmtEur(paraEur)}` : '';
+    document.getElementById('mobile-quote-label').textContent = hasAnnex ? 'Principal' : 'Presupuesto';
     document.getElementById('mobile-quote-total').textContent = fmtEur(totalEur);
 
     const grandRow = document.getElementById('annex-grand-row');
-    if (!includePara && paraEur > 0) {
-        grandRow.classList.remove('hidden');
+    grandRow.classList.toggle('hidden', !hasAnnex);
+    if (hasAnnex) {
         document.getElementById('tot-grand-eur').textContent = `${fmtEur(grandEur)} (${fmtBs(grandEur * state.rateEur)})`;
-    } else {
-        grandRow.classList.add('hidden');
     }
+
 }

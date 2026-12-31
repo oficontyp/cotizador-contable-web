@@ -40,7 +40,15 @@ export function closeModal(id) {
 export function bindModalKeyboard() {
     document.addEventListener('keydown', event => {
         const modal = document.querySelector('[role="dialog"]:not(.hidden)');
-        if (!modal) return;
+        if (!modal) {
+            const menu = document.querySelector('.output-menu[open]');
+            if (menu && event.key === 'Escape') {
+                event.preventDefault();
+                menu.open = false;
+                menu.querySelector('summary')?.focus({ preventScroll: true });
+            }
+            return;
+        }
         if (event.key === 'Escape') {
             event.preventDefault();
             closeModal(modal.id);

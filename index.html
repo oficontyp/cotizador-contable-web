@@ -32,15 +32,14 @@
                 <button type="button" data-professional data-click-action="openNewServiceModal" class="toolbar-button toolbar-add"><span aria-hidden="true">+</span> Servicio</button>
             </nav>
             <div class="mode-switch" role="group" aria-label="Modo de visualización">
-                <button id="btn-mode-pro" type="button" data-click-action="switchMode" data-arg0="false" aria-pressed="true" class="mode-button">Profesional</button>
-                <button id="btn-mode-client" type="button" data-click-action="switchMode" data-arg0="true" aria-pressed="false" class="mode-button">Vista cliente</button>
+                <button id="btn-mode-pro" type="button" data-click-action="switchMode" data-arg0="false" aria-pressed="true" class="mode-button">Volver a edición</button>
+                <button id="btn-mode-client" type="button" data-click-action="switchMode" data-arg0="true" aria-pressed="false" class="mode-button">Vista del cliente</button>
             </div>
         </div>
     </header>
 
     <div id="client-banner" class="client-banner hidden no-print">
-        <div><strong>Vista del cliente</strong><span> Revise la propuesta, acepte o solicite ajustes.</span></div>
-        <button type="button" data-click-action="handleUnlockClick" class="button button-secondary">Volver a profesional</button>
+        <div><strong>Vista del cliente</strong><span> · Propuesta de solo lectura</span></div>
     </div>
 
     <section id="pro-rate-bar" class="settings-bar no-print" aria-label="Parámetros de cotización">
@@ -83,7 +82,7 @@
 
     <main class="app-main">
         <div class="workspace-heading no-print" data-professional>
-            <div><h2>Cotizaciones</h2><p>Selecciona servicios y prepara el presupuesto del cliente.</p></div>
+            <h2>Cotizaciones</h2>
             <button type="button" data-click-action="startNewQuote" class="button button-secondary">+ Nueva cotización</button>
         </div>
         <div id="workspace-grid" class="workspace-grid">
@@ -105,7 +104,6 @@
             <section id="quote-panel" class="quote-panel" aria-labelledby="quote-heading">
                 <div class="quote-panel-heading no-print">
                     <div class="section-heading"><h3 id="quote-heading">Presupuesto</h3><a href="#quote-items-list" id="quote-item-count" class="text-button" title="Ir a los servicios del presupuesto">0 servicios</a></div>
-                    <button type="button" data-professional data-click-action="switchMode" data-arg0="true" class="text-button preview-button">Previsualizar</button>
                 </div>
                 <div class="quote-scroll">
                     <div class="quote-document">
@@ -113,7 +111,7 @@
                             <div class="document-firm">
                                 <h2 id="q-firm-name">OficonTyp — Consultoría Contable y Jurídica</h2>
                                 <p id="q-firm-meta">RIF: J-40123456-7 • Socopó, Barinas • 0414-0000000</p>
-                                <p id="q-firm-titular">Titular: Lic. / Abg. Titular • CPC / Inpreabogado</p>
+                                <p id="q-firm-titular" class="hidden">Titular: Lic. / Abg. Titular • CPC / Inpreabogado</p>
                             </div>
                             <div class="document-meta">
                                 <div class="document-meta-top"><span>Cotización</span><span id="quote-status-badge" class="document-status">Borrador</span></div>
@@ -123,8 +121,8 @@
                             </div>
                         </div>
                         <section class="document-section customer-section">
-                            <div class="section-heading"><h3>Datos del cliente</h3><span id="q-profile-label" class="profile-tag">Contribuyente Ordinario</span></div>
-                            <div class="customer-grid">
+                            <div class="section-heading"><h3>Datos del cliente</h3><span id="q-profile-label" class="profile-tag hidden">Contribuyente Ordinario</span></div>
+                            <div class="customer-grid no-print">
                                 <div class="field field-wide">
                                     <label for="cli-name">Razón social / Nombre</label>
                                     <input id="cli-name" type="text" placeholder="Ej. Inversiones Los Llanos, C.A.">
@@ -134,9 +132,15 @@
                                 <div class="field"><label for="cli-email">Correo electrónico</label><input id="cli-email" type="email" placeholder="correo@empresa.com"></div>
                                 <div class="field"><label for="cli-validity">Vigencia (días)</label><input id="cli-validity" type="number" min="1" max="90" value="5"></div>
                             </div>
+                            <dl id="customer-document" class="customer-document document-only">
+                                <div class="customer-identity"><dt>Razón social / Nombre</dt><dd id="doc-cli-name"></dd></div>
+                                <div data-client-detail="rif"><dt>RIF / Cédula</dt><dd id="doc-cli-rif"></dd></div>
+                                <div data-client-detail="phone"><dt>Teléfono</dt><dd id="doc-cli-phone"></dd></div>
+                                <div data-client-detail="email"><dt>Correo</dt><dd id="doc-cli-email"></dd></div>
+                            </dl>
                         </section>
 
-                        <section class="document-section">
+                        <section id="services-section" class="document-section" data-has-items="false">
                             <div class="section-heading">
                                 <h3>Servicios del presupuesto</h3>
                                 <button type="button" data-professional data-click-action="clearQuoteItems" class="text-button danger-text no-print">Vaciar</button>
@@ -144,14 +148,14 @@
                             <div id="quote-items-list" class="quote-items-list"></div>
                         </section>
 
-                        <section class="document-section para-section">
+                        <section id="para-section" class="document-section para-section" data-has-active="true">
                             <div class="section-heading"><h3>Parafiscales y gestiones</h3><button type="button" data-professional data-click-action="loadDefaultParafiscales" class="text-button no-print">Restablecer rubros</button></div>
-                            <div class="para-mode no-print"><label for="sel-parafiscal-mode">Tratamiento de honorarios</label><select id="sel-parafiscal-mode">
-                                <option value="annex">Anexo / Subtotal Separado</option>
-                                <option value="include">Incluir en Total General</option>
+                            <div class="para-mode no-print"><label for="sel-parafiscal-mode">Tratamiento</label><select id="sel-parafiscal-mode">
+                                <option value="annex">Anexo separado</option>
+                                <option value="include">Incluir en total general</option>
                             </select></div>
                             <div id="parafiscales-list" class="para-list"></div>
-                            <div class="document-note"><strong>Importante:</strong> los montos corresponden exclusivamente a honorarios profesionales por cálculo, elaboración o gestión. Los pagos de planillas, aportes patronales/laborales, tasas o tributos ante entes oficiales corren por cuenta del contribuyente.</div>
+                            <p class="document-note para-note">Los honorarios no incluyen pagos de planillas, aportes, tasas ni tributos a los entes oficiales.</p>
                         </section>
 
                         <section id="adjustment-box" class="document-section adjustment-section no-print">
@@ -160,14 +164,15 @@
                                 <div class="field"><label for="input-adj-eur">Importe (€)</label><input id="input-adj-eur" type="number" step="1" value="0"></div>
                                 <div class="field"><label for="input-adj-reason">Motivo (opcional)</label><input id="input-adj-reason" type="text" placeholder="Descuento o recargo"></div>
                             </div>
-                            <p class="field-help">Importe negativo para descuento; positivo para recargo.</p>
+                            <p class="field-help">− descuento · + recargo</p>
                         </section>
 
                         <section id="quote-totals" class="document-section totals-section">
                             <h3>Resumen de importes</h3>
-                            <div class="total-line"><span>Subtotal servicios principales</span><strong id="tot-subtotal-eur">0,00 €</strong></div>
-                            <div class="total-line"><span id="lbl-para-subtotal">Subtotal Parafiscales / Gestiones (Anexo):</span><strong id="tot-para-eur">0,00 €</strong></div>
+                            <div id="subtotal-services-row" class="total-line"><span>Subtotal servicios</span><strong id="tot-subtotal-eur">0,00 €</strong></div>
+                            <div id="subtotal-para-row" class="total-line"><span id="lbl-para-subtotal">Subtotal Parafiscales / Gestiones (Anexo):</span><strong id="tot-para-eur">0,00 €</strong></div>
                             <div id="row-adj-summary" class="total-line hidden"><span id="lbl-adj-reason">Ajuste / Descuento:</span><strong id="tot-adj-eur">0,00 €</strong></div>
+                            <p id="minimum-total-note" class="field-help hidden">El descuento supera el importe aplicable; el total mínimo es 0,00 €.</p>
                             <div class="total-line"><span>Tasa Euro BCV aplicada</span><strong id="tot-rate-display">Bs. 1.009,72 / €</strong></div>
                             <div class="document-total">
                                 <div><span id="lbl-total-eur">Total general (€)</span><strong id="tot-general-eur">0,00 €</strong></div>
@@ -193,27 +198,35 @@
                 </div>
                 <div id="pro-actions" class="quote-actionbar no-print">
                     <div class="live-summary">
-                        <div><span>Total general</span><strong id="live-total-eur">0,00 €</strong></div>
-                        <span id="live-total-bs">Bs. 0,00</span>
+                        <div><span id="live-total-label">Total general</span><strong id="live-total-eur">0,00 €</strong></div>
+                        <div class="live-secondary"><span id="live-total-bs">Bs. 0,00</span><span id="live-annex" class="hidden"></span></div>
                         <a href="#quote-totals" class="text-button">Ver desglose</a>
                     </div>
                     <div class="primary-actions">
                         <button type="button" data-click-action="saveQuoteToHistory" data-arg0="Enviado" class="button button-primary">Guardar en historial</button>
                         <button type="button" data-click-action="printQuote" class="button button-secondary">Imprimir PDF</button>
-                        <button type="button" data-click-action="openClientWhatsApp" class="button button-secondary">WhatsApp</button>
-                    </div>
-                    <div class="secondary-actions">
-                        <button type="button" data-click-action="copyQuoteWhatsApp" class="text-button">Copiar texto</button>
-                        <button type="button" data-click-action="exportQuoteCSV" class="text-button">Exportar CSV / Excel</button>
+                        <details class="output-menu">
+                            <summary class="button button-secondary">Compartir / Exportar</summary>
+                            <div class="output-options">
+                                <button type="button" data-click-action="openClientWhatsApp">Abrir WhatsApp</button>
+                                <button type="button" data-click-action="copyQuoteWhatsApp">Copiar resumen</button>
+                                <button type="button" data-click-action="exportQuoteCSV">Exportar CSV</button>
+                            </div>
+                        </details>
                     </div>
                 </div>
                 <div id="client-actions" class="quote-actionbar client-actionbar hidden no-print">
                     <div class="primary-actions">
                         <button type="button" data-click-action="acceptProposal" class="button button-primary">Aceptar propuesta</button>
                         <button type="button" data-click-action="openModal" data-arg0="modal-revision" class="button button-secondary">Solicitar revisión</button>
-                        <button type="button" data-click-action="printQuote" class="button button-secondary">Imprimir PDF</button>
+                        <details class="output-menu">
+                            <summary class="button button-secondary">Descargar</summary>
+                            <div class="output-options">
+                                <button type="button" data-click-action="printQuote">Imprimir PDF</button>
+                                <button type="button" data-click-action="exportQuoteCSV">Exportar CSV</button>
+                            </div>
+                        </details>
                     </div>
-                    <div class="secondary-actions"><button type="button" data-click-action="exportQuoteCSV" class="text-button">Exportar CSV / Excel</button></div>
                 </div>
             </section>
         </div>
@@ -221,7 +234,7 @@
     <nav class="mobile-jump no-print" data-professional aria-label="Accesos rápidos de cotización">
         <a href="#pro-rate-bar">Parámetros</a>
         <a href="#catalog-panel">Catálogo</a>
-        <a href="#quote-panel">Presupuesto <strong id="mobile-quote-total">0,00 €</strong></a>
+        <a href="#quote-panel"><span id="mobile-quote-label">Presupuesto</span> <strong id="mobile-quote-total">0,00 €</strong></a>
     </nav>
 
     <!-- Modal: Firma, Sello y PIN Opcional -->

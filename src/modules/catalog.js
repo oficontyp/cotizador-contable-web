@@ -27,6 +27,7 @@ export function renderServices() {
         return okArea && okSearch;
     });
 
+    grid.classList.toggle('is-filtered', state.activeArea !== 'all');
     document.getElementById('catalog-count').textContent = `${list.length} ${list.length === 1 ? 'servicio' : 'servicios'}`;
 
     if (!list.length) {
